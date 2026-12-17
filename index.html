@@ -6,7 +6,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kyle Waldrop | Beats</title>
 <meta name="color-scheme" content="light">
-<meta name="description" content="Beats by Kyle Waldrop.">
+<meta name="description" content="Beats by Kyle Waldrop (QueueTip). Trap, drill, boom bap, R&amp;B and lo-fi.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Kyle Waldrop">
+<meta property="og:title" content="Kyle Waldrop | Beats">
+<meta property="og:description" content="Beats by Kyle Waldrop (QueueTip). Trap, drill, boom bap, R&amp;B and lo-fi.">
+<meta property="og:url" content="https://kyle-waldrop-music.com/">
+<meta property="og:image" content="https://kyle-waldrop-music.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kyle Waldrop | Beats">
+<meta name="twitter:image" content="https://kyle-waldrop-music.com/og.png">
 <style>
 :root{color-scheme:light;--ink:#000;--bg:#fff;--line:#bbb;--mono:"Courier New",ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -84,11 +95,26 @@ footer a{color:var(--ink);margin-right:20px}
 #lock input:focus{outline:none;border-bottom-width:2px}
 @media (prefers-reduced-motion:reduce){.lkb .sh,.lkp{transition:none}.lk.shake .lkb{animation:none}}
 #pc{-webkit-text-security:disc;text-security:disc}
+.cp{background:none;border:0;color:var(--ink);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;padding:14px 0 0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.cp:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.cd{display:none;width:.72em;height:.72em;margin-left:14px;vertical-align:-.06em}
+.cd svg{display:block}
+li.playing .cd{display:inline-block;animation:cdspin 1.6s linear infinite}
+@keyframes cdspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){li.playing .cd{animation-duration:6s}}
+#sotd{display:block;margin:0 0 28px}
+#sotd .lab{display:flex;justify-content:space-between;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin:0 0 4px}
+#sotd .sd{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-size:clamp(34px,9vw,64px);line-height:1.05;padding:6px 0 10px;cursor:pointer;text-decoration:underline;text-underline-offset:8px;text-decoration-thickness:1px;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+#sotd .sd:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+#sotd .sub{font-size:13px;margin:0}
+#sotd .nx{margin-top:4px;font-variant-numeric:tabular-nums}
+.td{font-size:10px;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--ink);padding:1px 5px;margin-left:10px;vertical-align:middle;line-height:1.4}
 </style>
 </head>
 <body class="locked">
 <main id="mainc" inert>
   <header><span>Kyle Waldrop</span><button class="dots" id="dots" type="button" aria-label="Menu" aria-haspopup="dialog" aria-expanded="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="20" cy="12" r="2.2" fill="currentColor"/></svg></button></header>
+  <section id="sotd" aria-label="Song of the day"><div class="lab"><span>Song of the day</span><span id="sdd"></span></div><button class="sd" id="sd" type="button"></button><p class="sub" id="sds"></p><p class="sub nx" id="snx" aria-live="off"></p></section>
   <ul id="list"></ul>
   <footer><a href="https://www.instagram.com/prodby_kw" target="_blank" rel="noopener">Instagram</a><a href="https://tally.so/r/Yjao65" target="_blank" rel="noopener">Contact</a><div class="sig" role="img" aria-label="QT"></div></footer>
 </main>
@@ -121,24 +147,27 @@ footer a{color:var(--ink);margin-right:20px}
 <script>
 // Edit this list: name, genre, bpm, key, price (unused), preview link (.mp3/.wav direct link), buy link, mood
 var beats=[
- ["Marble","Trap",140,"F# min",10,"#","#","Dark"],
- ["Pressure","Drill",144,"C min",10,"#","#","Aggressive"],
- ["Quiet Hours","Boom Bap",90,"A min",10,"#","#","Chill"],
- ["Backseat","R&B",72,"D min",12,"#","#","Smooth"],
- ["Mercury","Trap",150,"G min",10,"#","#","Bouncy"],
- ["Static","Lo-fi",78,"E min",8,"#","#","Chill"],
- ["Parallax","Drill",142,"B min",10,"#","#","Aggressive"],
- ["Exit 9","Trap",136,"C# min",10,"#","#","Melodic"]
+ ["Jericho","Trap",140,"F# min",10,"#","#","Dark"],
+ ["Ember","Drill",144,"C min",10,"#","#","Aggressive"],
+ ["Haven","Boom Bap",90,"A min",10,"#","#","Chill"],
+ ["Vesper","R&B",72,"D min",12,"#","#","Smooth"],
+ ["Sparrow","Trap",150,"G min",10,"#","#","Bouncy"],
+ ["Jonah","Lo-fi",78,"E min",8,"#","#","Chill"],
+ ["Anchor","Drill",142,"B min",10,"#","#","Aggressive"],
+ ["Cedar","Trap",136,"C# min",10,"#","#","Melodic"]
 ];
 (function(){
  var list=document.getElementById("list"),au=new Audio(),cur=-1,items=[];
  au.preload="none";
  function isA(u){return /\.(mp3|wav|m4a|ogg)(\?.*)?$/i.test(u||"")}
  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
- function stop(i){if(i<0)return;au.pause();au.removeAttribute("src");try{au.load()}catch(e){}var it=items[i];it.play.textContent="Play";it.fill.style.width="0";it.note.textContent=""}
+ function stop(i){if(i<0)return;au.pause();au.removeAttribute("src");try{au.load()}catch(e){}var it=items[i];it.play.textContent="Play";it.li.classList.remove("playing");it.fill.style.width="0";it.note.textContent=""}
  function close(i){var it=items[i];it.li.classList.remove("open");it.btn.setAttribute("aria-expanded","false");it.pop.setAttribute("aria-hidden","true");[].forEach.call(it.pop.querySelectorAll("button,a"),function(x){x.tabIndex=-1});stop(i)}
  function open(i){var it=items[i];it.li.classList.add("open");it.btn.setAttribute("aria-expanded","true");it.pop.removeAttribute("aria-hidden");[].forEach.call(it.pop.querySelectorAll("button,a"),function(x){x.tabIndex=0})}
- function select(i){if(cur===i){close(i);cur=-1;return}if(cur>-1)close(cur);cur=i;open(i)}
+ function slug(n){return n.toLowerCase().replace(/[^a-z0-9]+/g,"-")}
+ function setHash(){try{history.replaceState(null,"",cur>-1?"#"+slug(beats[cur][0]):location.pathname+location.search)}catch(e){}}
+ function select(i){if(cur===i){close(i);cur=-1;setHash();return}if(cur>-1)close(cur);cur=i;open(i);setHash()}
+ function fromHash(){var h=decodeURIComponent((location.hash||"").slice(1)).toLowerCase();if(!h)return;for(var i=0;i<beats.length;i++)if(slug(beats[i][0])===h){if(cur!==i)select(i);(function(k){setTimeout(function(){items[k].li.scrollIntoView({behavior:"smooth",block:"center"})},350)})(i);break}}
  function start(i){var b=beats[i],it=items[i];
   if(!isA(b[5])){it.note.textContent="Preview coming soon.";return}
   if(au.getAttribute("src")!==b[5]){au.src=b[5]}
@@ -146,14 +175,19 @@ var beats=[
   it.play.textContent="Pause"}
  beats.forEach(function(b,i){
   var li=el("li"),btn=el("button","name",b[0]),pop=el("div","pop"),inner=el("div"),pad=el("div","pad");
-  btn.type="button";btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-controls","p"+i);pop.id="p"+i;pop.setAttribute("aria-hidden","true");
+  btn.type="button";var cd=el("span","cd");cd.setAttribute("aria-hidden","true");cd.innerHTML='<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 5.2a6.8 6.8 0 0 1 6.8 6.8"/><path d="M12 18.8A6.8 6.8 0 0 1 5.2 12"/></svg>';btn.appendChild(cd);btn.setAttribute("aria-expanded","false");btn.setAttribute("aria-controls","p"+i);pop.id="p"+i;pop.setAttribute("aria-hidden","true");
   pad.appendChild(el("p","meta",b[1]+" / "+b[2]+" BPM / "+b[3]+" / "+b[7]));
   var row=el("div","row"),play=el("button","b","Play"),rs=el("button","b","Restart"),buy=el("a","b","Buy");
   play.type="button";rs.type="button";buy.href=b[6];buy.target="_blank";buy.rel="noopener";
   [play,rs,buy].forEach(function(x){x.tabIndex=-1;row.appendChild(x)});
   var bar=el("div","bar"),fill=el("i");bar.appendChild(fill);
   var note=el("p","note");note.setAttribute("role","status");
-  pad.appendChild(row);pad.appendChild(bar);pad.appendChild(note);inner.appendChild(pad);pop.appendChild(inner);
+  var cp=el("button","cp","Copy link");cp.type="button";cp.tabIndex=-1;
+  cp.onclick=function(){var u=location.origin+location.pathname+"#"+slug(b[0]);
+   function ok(){note.textContent="Link copied."}
+   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,function(){note.textContent=u})}
+   else{var t=document.createElement("textarea");t.value=u;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){note.textContent=u}document.body.removeChild(t)}};
+  pad.appendChild(row);pad.appendChild(cp);pad.appendChild(bar);pad.appendChild(note);inner.appendChild(pad);pop.appendChild(inner);
   li.appendChild(btn);li.appendChild(pop);list.appendChild(li);
   items.push({li:li,btn:btn,pop:pop,play:play,fill:fill,note:note});
   btn.onclick=function(){select(i)};
@@ -162,15 +196,36 @@ var beats=[
   buy.onclick=function(e){if(!b[6]||b[6]==="#"){e.preventDefault();note.textContent="Not available to buy yet."}};
  });
  au.ontimeupdate=function(){if(cur<0||!au.duration)return;items[cur].fill.style.width=(au.currentTime/au.duration*100)+"%"};
- au.onended=function(){if(cur<0)return;items[cur].play.textContent="Play";items[cur].fill.style.width="0"};
- au.onpause=function(){if(cur>-1&&!au.ended&&au.getAttribute("src"))items[cur].play.textContent="Play"};
- au.onplay=function(){if(cur>-1)items[cur].play.textContent="Pause"};
+ au.onended=function(){if(cur<0)return;items[cur].li.classList.remove("playing");items[cur].play.textContent="Play";items[cur].fill.style.width="0"};
+ au.onpause=function(){if(cur>-1){items[cur].li.classList.remove("playing");if(!au.ended&&au.getAttribute("src"))items[cur].play.textContent="Play"}};
+ au.onplay=function(){if(cur>-1){items[cur].play.textContent="Pause";items[cur].li.classList.add("playing")}};
+
+ // song of the day: one beat per day, rotates through the list by date, with a countdown to the next one
+ (function(){
+  var sd=document.getElementById("sd"),tag=null,k=-1,day=-1;
+  function pad(x){return(x<10?"0":"")+x}
+  function pick(){
+   var d=new Date(),n=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+   if(n===day)return;day=n;k=n%beats.length;var b=beats[k];
+   sd.textContent=b[0];
+   document.getElementById("sdd").textContent=d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+   document.getElementById("sds").textContent=b[1]+" / "+b[2]+" BPM / "+b[3];
+   if(tag&&tag.parentNode)tag.parentNode.removeChild(tag);
+   tag=el("span","td","today");items[k].btn.appendChild(tag)}
+  function tick(){
+   pick();
+   var now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),s=Math.max(0,Math.floor((mid-now)/1000));
+   document.getElementById("snx").textContent="Next song in "+pad(Math.floor(s/3600))+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60)}
+  sd.onclick=function(){if(cur!==k)select(k);setTimeout(function(){items[k].li.scrollIntoView({behavior:"smooth",block:"center"})},60)};
+  tick();setInterval(tick,1000);
+  window.addEventListener("hashchange",function(){if(!document.body.classList.contains("locked"))fromHash()});
+ })();
 
  // passcode lock
  var lock=document.getElementById("lock"),lk=document.getElementById("lk"),lkb=document.getElementById("lkb"),pc=document.getElementById("pc"),err=document.getElementById("lerr");
  function openLk(){lk.classList.add("open");lkb.setAttribute("aria-expanded","true");pc.tabIndex=0;pc.focus()}
  function go(){
-  if(pc.value==="2440"){lock.className="off";document.body.classList.remove("locked");document.getElementById("mainc").removeAttribute("inert");lock.setAttribute("aria-hidden","true")}
+  if(pc.value==="2440"){lock.className="off";document.body.classList.remove("locked");document.getElementById("mainc").removeAttribute("inert");lock.setAttribute("aria-hidden","true");fromHash()}
   else{err.textContent="Incorrect passcode";pc.value="";lk.classList.remove("shake");void lk.offsetWidth;lk.classList.add("shake");pc.focus()}
  }
  lkb.onclick=function(){if(lk.classList.contains("open")){lk.classList.remove("open");lkb.setAttribute("aria-expanded","false");pc.tabIndex=-1;pc.value=""}else openLk()};
@@ -185,6 +240,8 @@ var beats=[
  function link(txt,href){var a=el("a","b",txt);a.href=href;a.target="_blank";a.rel="noopener";return a}
  function lic(t,d){var p=el("p","lic");p.appendChild(el("b",null,t));p.appendChild(document.createTextNode(d));return p}
  var sec=[
+  ["About",function(pad){
+   pad.appendChild(el("p","txt","I'm Kyle Waldrop, also known as QueueTip. I make rap, R&B and lo-fi beats, and I make Christian music too. Lease a beat below, or reach out for a custom one."))}],
   ["Licenses",function(pad){
    pad.appendChild(lic("Basic Lease - $10","MP3 / up to 10,000 streams / non-profit use"));
    pad.appendChild(lic("Premium Lease - $25","WAV + MP3 / up to 100,000 streams / music video allowed"));
@@ -204,6 +261,13 @@ var beats=[
   ["Custom order",function(pad){
    pad.appendChild(el("p","txt","A custom beat, mixing or mastering. Fill out the form and I will email you a quote."));
    var row=el("div","row");row.appendChild(link("Order a custom beat","https://tally.so/r/PROvXB"));pad.appendChild(row)}],
+  ["Placements",function(pad){
+   pad.appendChild(lic("Late Fees","Kyle Schaller / unreleased"));
+   pad.appendChild(lic("Unusual Flow","youknowimnotrik / unreleased"));
+   pad.appendChild(el("p","txt","Songs made with my beats. Links when they drop."))}],
+  ["Join the list",function(pad){
+   pad.appendChild(el("p","txt","Get an email when I drop new beats. No spam."));
+   var row=el("div","row");row.appendChild(link("Join the list","https://tally.so/r/YjOVVJ"));pad.appendChild(row)}],
   ["Contact",function(pad){
    pad.appendChild(el("p","txt","Send me a message and I will write back."));
    var row=el("div","row");row.appendChild(link("Contact form","https://tally.so/r/Yjao65"));row.appendChild(link("Instagram","https://www.instagram.com/prodby_kw"));pad.appendChild(row);
