@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="format-detection" content="telephone=no">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kyle Waldrop | Beats</title>
@@ -82,6 +83,7 @@ footer a{color:var(--ink);margin-right:20px}
 #lock input{display:block;width:100%;margin:0;padding:6px 4px;background:transparent;color:var(--ink);border:0;border-bottom:1px solid var(--ink);border-radius:0;-webkit-appearance:none;appearance:none;font:22px var(--mono);letter-spacing:12px;text-align:center}
 #lock input:focus{outline:none;border-bottom-width:2px}
 @media (prefers-reduced-motion:reduce){.lkb .sh,.lkp{transition:none}.lk.shake .lkb{animation:none}}
+#pc{-webkit-text-security:disc;text-security:disc}
 </style>
 </head>
 <body class="locked">
@@ -110,7 +112,7 @@ footer a{color:var(--ink);margin-right:20px}
     </button>
     <div class="lkp" id="lkp">
       <label for="pc" style="position:absolute;left:-9999px">Passcode</label>
-      <input id="pc" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocapitalize="off" maxlength="4" tabindex="-1">
+      <input id="pc" type="text" name="qt-code" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" autocapitalize="off" maxlength="4" tabindex="-1">
     </div>
     <p id="lerr" role="alert" style="position:absolute;left:-9999px"></p>
   </div>
